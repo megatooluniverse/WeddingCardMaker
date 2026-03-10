@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sample Wedding Invitation Card Generator. Create beautiful, realistic sample wedding cards for design practice, creativity, and fun. Fully browser-based.">
+    <meta name="keywords" content="wedding card maker, fake wedding card generator, sample invitation, HTML canvas design, realistic wedding card">
+    <meta name="author" content="Sample Card Generator">
+    <meta name="robots" content="index, nofollow">
+    <title>Sample Wedding Card Maker</title>
+    <style>
+        :root {
+            --primary-bg: #eef2f5;
+            --panel-bg: #ffffff;
+            --text-main: #2c3e50;
+            --border-color: #cbd5e1;
+            --btn-primary: #3b82f6;
+            --btn-secondary: #64748b;
+            --btn-danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 15px;
+            background-color: #fff;
+            box-shadow: var(--shadow);
+            border-bottom: 3px solid var(--btn-primary);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #1e293b;
+            letter-spacing: 1px;
+        }
+
+        .warning-box {
+            display: inline-block;
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            flex: 1;
+            padding: 30px 20px;
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 320px;
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: transparent;
+            padding: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #475569;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        textarea,
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background-color: #f8fafc;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--btn-primary);
+            background-color: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            min-width: 140px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #btn-generate { background-color: var(--btn-primary); }
+        #btn-clear { background-color: var(--btn-secondary); }
+        #btn-download { background-color: var(--btn-danger); }
+
+        .canvas-wrapper {
+            position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 2px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #1e293b;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                flex-direction: column;
+            }
+            .canvas-wrapper {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>«SAMPLE WEDDING CARD MAKER — NOT OFFICIAL»</h1>
+        <div class="warning-box">
+            «“This is a sample wedding card for design and fun only. It is NOT a real invitation.”»
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="left-panel">
+            <div class="form-group">
+                <label>Bride Name</label>
+                <input type="text" id="bride" placeholder="e.g., Anjali" value="Anjali">
+            </div>
+            <div class="form-group">
+                <label>Groom Name</label>
+                <input type="text" id="groom" placeholder="e.g., Rahul" value="Rahul">
+            </div>
+            <div class="form-group">
+                <label>Wedding Date</label>
+                <input type="date" id="date" value="2026-11-15">
+            </div>
+            <div class="form-group">
+                <label>Wedding Time</label>
+                <input type="time" id="time" value="19:00">
+            </div>
+            <div class="form-group">
+                <label>Venue / Location</label>
+                <textarea id="venue" placeholder="e.g., The Royal Palace&#10;MG Road, City Center">The Royal Palace&#10;MG Road, City Center, New Delhi</textarea>
+            </div>
+            <div class="form-group">
+                <label>Host / Family Name (Optional)</label>
+                <input type="text" id="host" placeholder="e.g., Sharma & Verma Families" value="Mr. & Mrs. Sharma">
+            </div>
+            <div class="form-group">
+                <label>Upload Background Image (Optional)</label>
+                <input type="file" id="bg-upload" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>Premium Card Style</label>
+                <select id="style">
+                    <option value="royal-gold">Royal Gold</option>
+                    <option value="floral-pink">Floral Pink</option>
+                    <option value="traditional-red">Traditional Red</option>
+                    <option value="emerald-green">Emerald Green</option>
+                    <option value="midnight-blue">Midnight Blue</option>
+                    <option value="lavender-dream">Lavender Dream</option>
+                    <option value="minimal-white">Minimal White</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-generate">Generate Preview</button>
+                <button id="btn-clear">Clear All</button>
+                <button id="btn-download">Download as PNG</button>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="canvas-wrapper">
+                <canvas id="card-canvas" width="900" height="1350"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        «“Privacy: Nothing is stored. Everything runs in your browser.”»
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('card-canvas');
+        const ctx = canvas.getContext('2d');
+        let customBgImage = null;
+
+        // Realistic Styles Configuration with Gradients
+        const styles = {
+            'royal-gold': { 
+                bg1: '#2b2b2b', bg2: '#111111', text: '#FFDF73', border: '#D4AF37', 
+                fontHeading: '"Palatino Linotype", "Book Antiqua", Palatino, serif',
+                fontBody: 'Georgia, serif'
+            },
+            'floral-pink': { 
+                bg1: '#FFF0F5', bg2: '#FFE4E1', text: '#8B005D', border: '#DB7093', 
+                fontHeading: '"Monotype Corsiva", "Apple Chancery", cursive, serif',
+                fontBody: '"Times New Roman", Times, serif'
+            },
+            'traditional-red': { 
+                bg1: '#800000', bg2: '#4A0000', text: '#FFD700', border: '#FFD700', 
+                fontHeading: '"Palatino Linotype", serif',
+                fontBody: 'Arial, Helvetica, sans-serif'
+            },
+            'emerald-green': {
+                bg1: '#0b3d2c', bg2: '#052117', text: '#F4D03F', border: '#F1C40F',
+                fontHeading: 'Garamond, Baskerville, "Baskerville Old Face", serif',
+                fontBody: 'Georgia, serif'
+            },
+            'midnight-blue': {
+                bg1: '#0A192F', bg2: '#020C1B', text: '#E6F1FF', border: '#64FFDA',
+                fontHeading: '"Trebuchet MS", "Lucida Sans Unicode", sans-serif',
+                fontBody: 'Verdana, Geneva, sans-serif'
+            },
+            'lavender-dream': {
+                bg1: '#F3E8FF', bg2: '#E9D5FF', text: '#4C1D95', border: '#7C3AED',
+                fontHeading: '"Courier New", Courier, monospace',
+                fontBody: 'Georgia, serif'
+            },
+            'minimal-white': { 
+                bg1: '#FFFFFF', bg2: '#F8F9FA', text: '#212529', border: '#ADB5BD', 
+                fontHeading: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+                fontBody: 'Arial, sans-serif'
+            }
+        };
+
+        function drawOrnament(ctx, x, y, size, color, isTop) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            // Draw a realistic elegant corner swirl
+            if(isTop) {
+                ctx.arc(size, size, size, Math.PI, Math.PI * 1.5);
+                ctx.moveTo(0, size);
+                ctx.lineTo(0, size * 2);
+                ctx.moveTo(size, 0);
+                ctx.lineTo(size * 2, 0);
+            } else {
+                ctx.arc(-size, -size, size, 0, Math.PI * 0.5);
+                ctx.moveTo(0, -size);
+                ctx.lineTo(0, -size * 2);
+                ctx.moveTo(-size, 0);
+                ctx.lineTo(-size * 2, 0);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCard() {
+            // Get inputs
+            const bride = document.getElementById('bride').value.trim() || 'Bride';
+            const groom = document.getElementById('groom').value.trim() || 'Groom';
+            const dateVal = document.getElementById('date').value;
+            const timeVal = document.getElementById('time').value;
+            const venue = document.getElementById('venue').value.trim();
+            const host = document.getElementById('host').value.trim();
+            const styleKey = document.getElementById('style').value;
+            
+            const style = styles[styleKey];
+
+            // Clear Canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background (Gradient or Image)
+            if (customBgImage) {
+                // To maintain aspect ratio and cover
+                const scale = Math.max(canvas.width / customBgImage.width, canvas.height / customBgImage.height);
+                const x = (canvas.width / 2) - (customBgImage.width / 2) * scale;
+                const y = (canvas.height / 2) - (customBgImage.height / 2) * scale;
+                ctx.drawImage(customBgImage, x, y, customBgImage.width * scale, customBgImage.height * scale);
+                
+                // Add a smart dark/light overlay based on style to make text pop
+                ctx.fillStyle = (styleKey.includes('gold') || styleKey.includes('red') || styleKey.includes('green') || styleKey.includes('blue')) 
+                    ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.75)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, style.bg1);
+                gradient.addColorStop(1, style.bg2);
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Draw Outer Border
+            ctx.strokeStyle = style.border;
+            ctx.lineWidth = 12;
+            ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+            
+            // Draw Inner Border
+            ctx.lineWidth = 2;
+            ctx.strokeRect(65, 65, canvas.width - 130, canvas.height - 130);
+
+            // Draw Corner Ornaments
+            drawOrnament(ctx, 65, 65, 30, style.border, true); // Top Left
+            ctx.save();
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            drawOrnament(ctx, 65, 65, 30, style.border, true); // Top Right
+            ctx.restore();
+            
+            ctx.save();
+            ctx.translate(0, canvas.height);
+            ctx.scale(1, -1);
+            drawOrnament(ctx, 65, 65, 30, style.border, true); // Bottom Left
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(canvas.width, canvas.height);
+            ctx.scale(-1, -1);
+            drawOrnament(ctx, 65, 65, 30, style.border, true); // Bottom Right
+            ctx.restore();
+
+            // Setup Text
+            ctx.textAlign = 'center';
+            ctx.fillStyle = style.text;
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 2;
+            ctx.shadowOffsetX = 1;
+            ctx.shadowOffsetY = 1;
+
+            // Host Section
+            let currentY = 220;
+            if (host) {
+                ctx.font = `italic 35px ${style.fontBody}`;
+                ctx.fillText(host, canvas.width / 2, currentY);
+                currentY += 50;
+                ctx.font = `26px ${style.fontBody}`;
+                ctx.fillText("joyfully invite you to celebrate", canvas.width / 2, currentY);
+                currentY += 40;
+                ctx.fillText("the wedding ceremony of", canvas.width / 2, currentY);
+            } else {
+                ctx.font = `italic 32px ${style.fontBody}`;
+                ctx.fillText("Together with their families,", canvas.width / 2, currentY);
+                currentY += 50;
+                ctx.font = `26px ${style.fontBody}`;
+                ctx.fillText("we joyfully invite you to the wedding of", canvas.width / 2, currentY);
+            }
+
+            // Elegant Divider Line
+            currentY += 60;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 - 120, currentY);
+            ctx.lineTo(canvas.width / 2 + 120, currentY);
+            ctx.strokeStyle = style.text;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Bride & Groom Names
+            currentY += 120;
+            ctx.font = `bold 85px ${style.fontHeading}`;
+            ctx.shadowBlur = 4;
+            ctx.fillText(bride, canvas.width / 2, currentY);
+            
+            currentY += 90;
+            ctx.font = `italic 55px ${style.fontBody}`;
+            ctx.shadowBlur = 2;
+            ctx.fillText("~ and ~", canvas.width / 2, currentY);
+            
+            currentY += 110;
+            ctx.font = `bold 85px ${style.fontHeading}`;
+            ctx.shadowBlur = 4;
+            ctx.fillText(groom, canvas.width / 2, currentY);
+
+            // Date & Time Divider
+            currentY += 80;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 - 80, currentY);
+            ctx.lineTo(canvas.width / 2 + 80, currentY);
+            ctx.stroke();
+
+            // Date and Time
+            ctx.shadowBlur = 1;
+            currentY += 80;
+            ctx.font = `bold 38px ${style.fontBody}`;
+            let dateText = dateVal ? new Date(dateVal).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'Date TBD';
+            let timeText = timeVal ? formatTime(timeVal) : 'Time TBD';
+            
+            ctx.fillText(dateText.toUpperCase(), canvas.width / 2, currentY);
+            currentY += 55;
+            ctx.font = `32px ${style.fontBody}`;
+            ctx.fillText(`AT ${timeText}`, canvas.width / 2, currentY);
+
+            // Venue
+            currentY += 100;
+            ctx.font = `bold 30px ${style.fontBody}`;
+            ctx.fillText("VENUE", canvas.width / 2, currentY);
+            
+            currentY += 45;
+            ctx.font = `28px ${style.fontBody}`;
+            const venueLines = venue.split('\n');
+            venueLines.forEach(line => {
+                ctx.fillText(line, canvas.width / 2, currentY);
+                currentY += 40;
+            });
+
+            // MANDATORY WATERMARK
+            ctx.shadowColor = 'transparent';
+            ctx.font = 'bold 24px Arial, sans-serif';
+            ctx.fillStyle = 'rgba(150, 150, 150, 0.7)'; // Semi-transparent, visible on dark/light
+            ctx.fillText('«SAMPLE WEDDING CARD — NOT REAL»', canvas.width / 2, canvas.height - 60);
+        }
+
+        // Helper: Format Time to AM/PM
+        function formatTime(timeStr) {
+            let [hours, minutes] = timeStr.split(':');
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            return `${hours}:${minutes} ${ampm}`;
+        }
+
+        // Event Listeners
+        document.getElementById('btn-generate').addEventListener('click', drawCard);
+        
+        // Auto-update on select change and date/time change
+        document.getElementById('style').addEventListener('change', drawCard);
+        document.getElementById('date').addEventListener('change', drawCard);
+        document.getElementById('time').addEventListener('change', drawCard);
+
+        // Handle Image Upload
+        document.getElementById('bg-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    customBgImage = new Image();
+                    customBgImage.onload = function() {
+                        drawCard();
+                    };
+                    customBgImage.src = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Clear All
+        document.getElementById('btn-clear').addEventListener('click', function() {
+            document.getElementById('bride').value = '';
+            document.getElementById('groom').value = '';
+            document.getElementById('date').value = '';
+            document.getElementById('time').value = '';
+            document.getElementById('venue').value = '';
+            document.getElementById('host').value = '';
+            document.getElementById('bg-upload').value = '';
+            document.getElementById('style').value = 'royal-gold';
+            customBgImage = null;
+            drawCard();
+        });
+
+        // Download System
+        document.getElementById('btn-download').addEventListener('click', function() {
+            const consent = confirm("«“This is a sample wedding card with watermark. Do not use for misleading purposes.”»\n\nClick OK to Agree and Download.");
+            if (consent) {
+                drawCard(); // Ensure latest preview is rendered
+                
+                const link = document.createElement('a');
+                link.download = 'sample-wedding-card.png';
+                link.href = canvas.toDataURL('image/png', 1.0);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+
+        // Trigger initial render
+        window.onload = function() {
+            // Set initial date dynamically to a future date if needed, or use static
+            drawCard();
+        };
+
+    </script>
+</body>
+</html>
